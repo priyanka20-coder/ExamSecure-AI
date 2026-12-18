@@ -9,7 +9,7 @@
   ],
   "routes": [
     {
-      "src": "/index.html(.*)",
+      "src": "/(.*)",
       "dest": "app.py"
     }
   ]
