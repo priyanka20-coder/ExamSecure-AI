@@ -18,7 +18,7 @@ from werkzeug.utils import secure_filename
 
 load_dotenv()
 ROOT=Path(__file__).resolve().parent
-app=Flask(__name__)
+app = Flask(__name__, static_folder='static', static_url_path='')
 app.secret_key=os.getenv('FLASK_SECRET_KEY','change-this-development-secret-before-deployment')
 # Video upload ke liye limit badi hai; baaki sab requests ko neeche 5 MB tak limit kiya hai
 MAX_UPLOAD_BYTES=500*1024*1024
@@ -755,6 +755,3 @@ if __name__=='__main__':
         print('YOLO preload failed (pehli request par dobara try hoga):', e)
     app.run(host='127.0.0.1',port=int(os.getenv('PORT','5000')),debug=os.getenv('FLASK_DEBUG','0')=='1')
     
-if __name__ == "__main__":
-    app.run()
-app = app   
