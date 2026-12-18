@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Student Registration | ExamSecure AI</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='login.css') }}">
+</head>
+
+<body>
+    <main class="form-panel">
+        <form class="login-card" id="reg">
+            <h2>Student Registration</h2>
+            <p class="form-subtitle">Create your examination account</p><label class="input-wrap">Name<input
+                    name="full_name" placeholder="Full name" required></label><label class="input-wrap">ID<input
+                    name="student_id" placeholder="Student ID" required></label><label class="input-wrap">User<input
+                    name="username" placeholder="Username" required></label><label class="input-wrap">Key<input
+                    name="password" type="password" placeholder="Password (8+ characters)" minlength="8"
+                    required></label><button class="login-button">Register</button>
+            <p class="form-message" id="msg"></p>
+            <div class="extra-links"><a href="/student-login">Back to student login</a></div>
+        </form>
+    </main>
+    <script>document.getElementById('reg').onsubmit = async e => { e.preventDefault(); let f = new FormData(e.target); let r = await fetch('/api/student/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(f)) }); let d = await r.json(); document.getElementById('msg').textContent = d.message || d.error; if (r.ok) setTimeout(() => location.href = '/student-login', 1000) }</script>
+</body>
+
+</html>

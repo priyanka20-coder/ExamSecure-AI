@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>First Admin Setup</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='login.css') }}">
+</head>
+
+<body>
+    <main class="form-panel">
+        <form class="login-card" id="setupForm">
+            <h2>First Admin Setup</h2>
+            <p class="form-subtitle">Create the administrator account</p><label class="input-wrap">Username<input
+                    name="username" required></label><label class="input-wrap">Password<input name="password"
+                    type="password" minlength="8" required></label><label class="input-wrap">Setup key<input
+                    name="setup_key" required></label><button class="login-button">Create admin</button>
+            <p class="form-message" id="msg"></p>
+            <div class="extra-links"><a href="/">Back to login</a></div>
+        </form>
+    </main>
+    <script>document.getElementById('setupForm').onsubmit = async e => { e.preventDefault(); let f = new FormData(e.target); let r = await fetch('/api/setup-admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(f)) }); let d = await r.json(); document.getElementById('msg').textContent = d.message || d.error; if (r.ok) setTimeout(() => location.href = '/', 900) }</script>
+</body>
+
+</html>

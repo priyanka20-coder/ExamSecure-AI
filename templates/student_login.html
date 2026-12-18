@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Student Login | ExamSecure AI</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='login.css') }}">
+</head>
+
+<body>
+    <main class="form-panel">
+        <form class="login-card" id="studentLogin">
+            <div class="user-avatar">♟</div>
+            <h2>Student Login</h2>
+            <p class="form-subtitle">Sign in to start your examination</p><label class="input-wrap">♙<input
+                    name="username" placeholder="Username" required></label><label class="input-wrap">▣<input
+                    name="password" type="password" placeholder="Password" required></label><button
+                class="login-button">Login</button>
+            <p class="form-message" id="msg"></p>
+            <div class="extra-links"><a href="/student-register">Create student account</a><span>·</span><a
+                    href="/">Admin login</a></div>
+        </form>
+    </main>
+    <script>document.getElementById('studentLogin').onsubmit = async e => { e.preventDefault(); let f = new FormData(e.target); let r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: f.get('username'), password: f.get('password'), role: 'student' }) }); let d = await r.json(); if (r.ok) location.href = d.redirect; else document.getElementById('msg').textContent = d.error }</script>
+</body>
+
+</html>

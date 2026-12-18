@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Exam Session | ExamSecure AI</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='student.css') }}">
+</head>
+
+<body>
+    <header><b>⬡ ExamSecure AI</b><span>Candidate: {{ student_name|e }}</span>
+        <form action="/logout" method="post"><button>Sign out</button></form>
+    </header>
+    <main>
+        <section class="card">
+            <h1>Examination monitoring</h1>
+            <p>Allow camera access and start your exam. Camera frames are analyzed locally by the Flask/OpenCV service;
+                flagged event details and evidence snapshots are stored for administrator review.</p>
+            <div class="video-wrap"><video id="camera" autoplay muted playsinline></video>
+                <div id="overlay">Camera is off</div>
+            </div>
+            <div class="actions"><button id="start">Start exam & camera</button><button id="stop" disabled>Stop
+                    monitoring</button></div>
+            <p id="status" role="status">Not started</p>
+            <p class="notice">Automated flags are indicators, not proof of misconduct. An invigilator must review each
+                alert.</p>
+        </section>
+    </main>
+    <script src="{{ url_for('static',filename='student.js') }}"></script>
+</body>
+
+</html>

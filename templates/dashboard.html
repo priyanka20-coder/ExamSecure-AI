@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExamSecure AI — Examination Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="ExamSecure AI home">
+        <span class="brand-mark">⬡</span><span>ExamSecure AI</span>
+      </a>
+
+      <nav class="nav-menu" aria-label="Main navigation">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span>Dashboard</button>
+        <button class="nav-link" data-page="live"><span>◉</span>Live Monitoring</button>
+        <button class="nav-link" data-page="events"><span>⚑</span>Flagged Events</button>
+        <button class="nav-link" data-page="reports"><span>▤</span>Reports</button>
+        <button class="nav-link" data-page="settings"><span>⚙</span>Settings</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="admin-avatar">♟</div>
+        <div><strong>Admin</strong><small>Administrator</small></div>
+        <button id="logoutBtn" class="logout" title="Sign out">↗</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">EXAMINATION CONTROL CENTER</p>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+
+        <div class="top-actions">
+          <span class="live-indicator"><i></i><span id="systemStatus">System Live</span></span>
+          <button class="icon-button" id="notificationsBtn" title="Notifications">♧<b
+              class="notification-dot"></b></button>
+          <div class="profile-chip">
+            <span class="profile-circle">A</span>
+            <span>{{ admin_name|e }}</span>
+            <span>⌄</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD PAGE -->
+      <section class="page active" id="page-dashboard">
+
+        <div class="welcome-row">
+          <div>
+            <h2>Welcome back, {{ admin_name|e }}</h2>
+            <p>Here’s what’s happening in your examination hall today.</p>
+          </div>
+          <div class="date-chip" id="todayDate">Today</div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Total Students</span>
+              <span class="stat-icon blue">♟</span>
+            </div>
+            <strong id="studentCount">32</strong>
+            <small><em>↑ 4</em> students registered today</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Seats Occupied</span>
+              <span class="stat-icon cyan">▦</span>
+            </div>
+            <strong id="occupiedCount">32 <small>/ 40</small></strong>
+            <small><em>80%</em> hall occupancy</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Flagged Events</span>
+              <span class="stat-icon red">⚑</span>
+            </div>
+            <strong id="flaggedCount">5</strong>
+            <small><span class="status-pill warning">2 pending review</span></small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Active Cameras</span>
+              <span class="stat-icon green">◉</span>
+            </div>
+            <strong>4 <small>/ 4</small></strong>
+            <small><em>All cameras connected</em></small>
+          </article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel camera-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Live Exam Monitoring</h3>
+                <p>Hall B · Camera 1</p>
+              </div>
+              <button class="outline-button" data-goto="live">Open monitor ↗</button>
+            </div>
+
+            <div class="camera-preview">
+              <img src="{{ url_for('static', filename='assets/classroom.svg') }}" alt="Classroom camera preview">
+              <span class="camera-live"><i></i> LIVE</span>
+              <span class="camera-label">CAM 01 · HALL B</span>
+            </div>
+
+            <div class="camera-footer">
+              <span>◉ Camera connected</span>
+              <span>Students detected: <b>12</b></span>
+              <span>FPS: 24</span>
+            </div>
+          </article>
+
+          <article class="panel event-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Recent flagged events</h3>
+                <p>Latest activity detected by AI</p>
+              </div>
+              <button class="text-button" data-goto="events">View all</button>
+            </div>
+            <div id="recentEvents" class="recent-events"></div>
+          </article>
+        </div>
+
+        <article class="panel occupancy-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Seat occupancy</h3>
+              <p>Hall B · 40 total seats</p>
+            </div>
+            <div class="legend">
+              <span><i class="occupied-dot"></i>Occupied</span>
+              <span><i class="vacant-dot"></i>Vacant</span>
+            </div>
+          </div>
+          <div class="seat-layout" id="dashboardSeats"></div>
+        </article>
+      </section>
+
+      <!-- LIVE MONITORING PAGE -->
+      <section class="page" id="page-live">
+
+        <div class="section-intro">
+          <div>
+            <h2>Live Exam Monitoring</h2>
+            <p>AI-powered real-time supervision across examination cameras.</p>
+          </div>
+          <span class="live-indicator"><i></i> Monitoring active</span>
+        </div>
+
+        <div class="camera-toolbar">
+          <label for="cameraSelect">Camera feed</label>
+
+          <select id="cameraSelect">
+            <option value="classroom">Camera 1 (Hall B)</option>
+            <option value="cheating">Camera 2 (Hall A)</option>
+          </select>
+
+          <button class="primary-button" id="refreshCamera">↻ Refresh feed</button>
+        </div>
+
+        <div class="monitor-grid">
+
+          <!-- VIDEO FEED -->
+          <article class="panel live-feed-panel">
+            <div class="panel-heading">
+              <div>
+                <h3 id="feedTitle">Camera 1 — Hall B</h3>
+                <p>Live visual feed preview</p>
+              </div>
+              <span class="red-badge"><i></i> LIVE</span>
+            </div>
+
+            <div class="large-feed">
+              <video id="liveVideo" autoplay muted loop playsinline controls
+                style="width:100%;height:100%;object-fit:cover;">
+
+                <source src="{{ url_for('demo_video', video_name='classroom') }}" type="video/mp4">
+
+                Your browser does not support HTML video.
+              </video>
+
+              <div class="feed-overlay">
+                <span class="detection-box box-one">Student · 98%</span>
+                <span class="detection-box box-two">Student · 96%</span>
+                <span class="detection-box box-three">Student · 94%</span>
+              </div>
+            </div>
+
+            <div class="feed-metrics">
+              <div>
+                <small>People detected</small>
+                <b id="peopleDetected">0</b>
+              </div>
+
+              <div>
+                <small>Camera status</small>
+                <b class="green-text">Connected</b>
+              </div>
+
+              <div>
+                <small>Processing</small>
+                <b>AI Detection</b>
+              </div>
+            </div>
+          </article>
+
+          <!-- AI ALERTS -->
+          <article class="panel alert-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>AI alerts</h3>
+                <p>Review detected activity</p>
+              </div>
+              <span class="count-badge">0</span>
+            </div>
+
+            <!-- Alerts will be loaded dynamically by dashboard.js -->
+            <div id="liveAiAlerts">
+              <p class="ai-note">Waiting for AI detections...</p>
+            </div>
+
+            <div class="ai-note">
+              <b>AI monitoring note</b>
+              <p>
+                Alerts are automated indicators. An invigilator should
+                verify each event before taking action.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <!-- MULTIPLE PERSON DETECTION -->
+        <article class="panel occupancy-panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Multiple-person detection</h3>
+              <p>People detected across active camera feeds</p>
+            </div>
+          </div>
+
+          <div class="camera-thumbnails">
+            <div>
+              <img src="{{ url_for('static', filename='assets/classroom.svg') }}" alt="Hall B feed">
+              <span>Camera 1 · Hall B
+                <b class="green-text">AI Monitoring</b>
+              </span>
+            </div>
+
+            <div>
+              <img src="{{ url_for('static', filename='assets/movement.svg') }}" alt="Hall A feed">
+              <span>Camera 2 · Hall A
+                <b class="green-text">AI Monitoring</b>
+              </span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- FLAGGED EVENTS PAGE -->
+      <section class="page" id="page-events">
+
+        <div class="section-intro">
+          <div>
+            <h2>Flagged Events Log</h2>
+            <p>Review and manage events flagged by the monitoring system.</p>
+          </div>
+          <button class="primary-button" id="exportEvents">↓ Export CSV</button>
+        </div>
+
+        <article class="panel table-panel">
+          <div class="table-tools">
+
+            <input id="eventSearch" type="search" placeholder="Search seat, event, or details…">
+
+            <select id="statusFilter">
+              <option value="all">All statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+
+            <select id="typeFilter">
+              <option value="all">All event types</option>
+              <option value="Suspicious Event">Suspicious Event</option>
+              <option value="Unauthorized Object">Unauthorized Object</option>
+              <option value="Multiple Person">Multiple Person</option>
+              <option value="Phone Detected">Phone Detected</option>
+            </select>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Time</th>
+                  <th>Event type</th>
+                  <th>Seat</th>
+                  <th>Details</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody id="eventsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span id="eventResultCount">5 events</span>
+            <span>Demo data · local session</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- REPORTS PAGE -->
+      <section class="page" id="page-reports">
+
+        <div class="section-intro">
+          <div>
+            <h2>Reports & Analytics</h2>
+            <p>Summary of exam hall activity and AI-flagged events.</p>
+          </div>
+          <button class="primary-button" id="exportReport">↓ Download report CSV</button>
+        </div>
+
+        <div class="stats-grid report-stats">
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Students present</span>
+              <span class="stat-icon blue">♟</span>
+            </div>
+            <strong>32</strong>
+            <small>Across all active halls</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Events today</span>
+              <span class="stat-icon red">⚑</span>
+            </div>
+            <strong id="reportEventCount">5</strong>
+            <small>AI detections recorded</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Resolved events</span>
+              <span class="stat-icon green">✓</span>
+            </div>
+            <strong id="resolvedCount">3</strong>
+            <small>Reviewed by administrator</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-top">
+              <span>Occupancy</span>
+              <span class="stat-icon cyan">◌</span>
+            </div>
+            <strong>80%</strong>
+            <small>32 of 40 seats occupied</small>
+          </article>
+        </div>
+
+        <div class="content-grid report-grid">
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Events by category</h3>
+                <p>Current demo session</p>
+              </div>
+            </div>
+            <div class="bar-chart" id="categoryChart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <h3>Event review status</h3>
+                <p>Pending vs resolved</p>
+              </div>
+            </div>
+
+            <div class="donut-wrap">
+              <div class="donut" id="statusDonut">
+                <div>
+                  <b id="resolvedPercent">60%</b>
+                  <small>Resolved</small>
+                </div>
+              </div>
+
+              <div class="donut-legend">
+                <span><i class="green-bg"></i>Resolved
+                  <b id="resolvedLegend">3</b>
+                </span>
+                <span><i class="red-bg"></i>Pending
+                  <b id="pendingLegend">2</b>
+                </span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>Daily summary</h3>
+              <p>High-level examination monitoring statistics</p>
+            </div>
+          </div>
+
+          <div class="summary-list">
+            <div><span>Camera uptime</span><b>99.8%</b></div>
+            <div><span>Average detection processing</span><b>42 ms</b></div>
+            <div><span>Seats monitored</span><b>40</b></div>
+            <div><span>AI review required</span><b id="pendingSummary">2 events</b></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SETTINGS PAGE -->
+      <section class="page" id="page-settings">
+
+        <div class="section-intro">
+          <div>
+            <h2>Settings</h2>
+            <p>Configure the monitoring dashboard preferences.</p>
+          </div>
+          <button class="primary-button" id="saveSettings">Save changes</button>
+        </div>
+
+        <div class="settings-grid">
+
+          <article class="panel settings-card">
+            <div class="panel-heading">
+              <div>
+                <h3>Monitoring preferences</h3>
+                <p>Manage demo alert behaviour</p>
+              </div>
+            </div>
+
+            <label class="setting-row">
+              <span>
+                <b>Live monitoring indicator</b>
+                <small>Show the active monitoring status</small>
+              </span>
+              <input type="checkbox" id="settingLive" checked>
+            </label>
+
+            <label class="setting-row">
+              <span>
+                <b>Suspicious movement alerts</b>
+                <small>Display movement alerts in the dashboard</small>
+              </span>
+              <input type="checkbox" id="settingMovement" checked>
+            </label>
+
+            <label class="setting-row">
+              <span>
+                <b>Unauthorized object alerts</b>
+                <small>Display object detection alerts</small>
+              </span>
+              <input type="checkbox" id="settingObjects" checked>
+            </label>
+
+            <label class="setting-row">
+              <span>
+                <b>Seat occupancy panel</b>
+                <small>Show seat occupancy visualisation</small>
+              </span>
+              <input type="checkbox" id="settingSeats" checked>
+            </label>
+          </article>
+
+          <article class="panel settings-card">
+            <div class="panel-heading">
+              <div>
+                <h3>Exam configuration</h3>
+                <p>Saved examination configuration</p>
+              </div>
+            </div>
+
+            <label class="field-label">
+              Examination name
+              <input id="examName" value="Mid-term Examination">
+            </label>
+
+            <label class="field-label">
+              Examination hall
+              <select id="examHall">
+                <option>Hall B</option>
+                <option>Hall A</option>
+                <option>Hall C</option>
+              </select>
+            </label>
+
+            <label class="field-label">
+              Total seats
+              <input id="totalSeats" type="number" min="1" max="500" value="40">
+            </label>
+
+            <div class="info-box">
+              MongoDB connected. Student camera sessions submit frames for AI-assisted review.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>© 2026 ExamSecure AI</span>
+        <span>Smart examination monitoring <i class="footer-dot"></i> Prototype UI</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Dashboard JavaScript -->
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamSecure AI | Admin Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+
+<body>
+    <main class="login-page">
+        <section class="brand-panel">
+            <div class="dots dots-top"></div>
+            <div class="orb orb-top"></div>
+            <div class="orb orb-left"></div>
+            <div class="orb orb-bottom"></div>
+            <div class="dots dots-bottom"></div>
+            <div class="brand-content">
+                <div class="ai-shield" aria-hidden="true"><svg viewBox="0 0 100 112">
+                        <path class="shield-glow" d="M50 5 88 25 88 65 50 103 12 65 12 25Z" />
+                        <path d="M50 11 82 28 82 63 50 94 18 63 18 28Z" /><text x="50" y="61"
+                            text-anchor="middle">AI</text>
+                    </svg></div>
+                <h1>ExamSecure AI</h1>
+                <p class="tagline">Smart Examination Monitoring</p>
+                <p class="motto"><span>Fair Exams</span><i></i><span>Secure Future</span></p>
+                <div class="document-shield" aria-hidden="true"><svg viewBox="0 0 190 165">
+                        <path d="M31 17h87l19 19v84H31z" />
+                        <path d="M118 17v22h21" />
+                        <path d="M48 39v17h66M48 74h53M48 91h24M48 108h31" />
+                        <path class="big-shield" d="M132 63 173 82v27c0 25-19 40-41 51-22-11-41-26-41-51V82Z" />
+                        <path class="check" d="m113 108 13 13 25-28" />
+                    </svg></div>
+                <div class="features">
+                    <div class="feature">
+                        <div class="feature-icon">◎</div><span>AI-Powered<br>Detection</span>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">♢</div><span>Real-time<br>Monitoring</span>
+                    </div>
+                    <div class="feature">
+                        <div class="feature-icon">♙</div><span>Safer<br>Examinations</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="form-panel">
+            <form class="login-card" id="loginForm">
+                <div class="user-avatar">♟</div>
+                <h2>Admin Login</h2>
+                <p class="form-subtitle">Enter your credentials to access the system</p><label
+                    class="input-wrap">♙<input type="text" name="username" placeholder="Username"
+                        autocomplete="username" required></label><label class="input-wrap">▣<input id="password"
+                        type="password" name="password" placeholder="Password" autocomplete="current-password"
+                        required><button class="toggle-password" id="togglePassword"
+                        type="button">Show</button></label><button class="login-button" type="submit">Login</button>
+                <p class="form-message" id="formMessage" role="status"></p>
+                <p class="demo-note">Admin access · Secure sign in</p>
+                <div class="extra-links"><a href="{{ url_for('student_login') }}">Student login</a><span>·</span><a
+                        href="{{ url_for('setup_admin') }}">First-time admin setup</a></div>
+            </form>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='login.js') }}"></script>
+</body>
+
+</html>
