@@ -6,6 +6,9 @@ ExamSecure AI is a web-based examination monitoring system designed to help admi
 
 **Live Website:** https://examsecure-ai.onrender.com
 
+- Admin Username: `priyanka123`
+- Admin Password: `1234567890`
+
 **Deployment Note:** The project is deployed on Render for demonstration purposes. However, AI-based video detection and processing are currently not available in the live Render deployment due to server resource and deployment limitations. The detection functionality can be tested in the local environment.
 
 ## Technology Stack
